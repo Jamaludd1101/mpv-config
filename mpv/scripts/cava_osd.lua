@@ -1,0 +1,1 @@
+/home/jamal/.config/mpv/scripts-music/cava_osd.lua

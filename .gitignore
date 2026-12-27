@@ -1,16 +1,20 @@
-# Cache & temporary
-shaders/cache/
-watch_later/
+# Cache & data runtime mpv (khusus mesin lokal, tidak perlu di-upload)
+mpv/shaders/cache/
+mpv/watch_later/
+mpv/watch_later_audio/
+mpv/chapters/
+
+# Backup lama & file sementara
+*.bak
+*.bak-*
+*.win.bak
+mpv/backup-win-scripts/
+mpv/scripts-disabled/
+
+# Log, file media lokal, dan sampah OS
 *.log
-
-# Binary executables (uosc ziggy)
-scripts/uosc/bin/
-
-# OS metadata
+*.lrc
+*.flac
+*.mp3
 .DS_Store
 Thumbs.db
-
-# Optional: jika tidak ingin meng-upload script eksternal
-# scripts/autoload.lua
-# scripts/thumbfast.lua
-# dll...
