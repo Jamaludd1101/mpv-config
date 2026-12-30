@@ -6,16 +6,16 @@ Backup konfigurasi `mpv` (anime/video upscaling + mode musik hi-res `mpv-music` 
 
 ```text
 .
-├── install.sh              # Script instalasi & validasi otomatis
+├── install.bash            # Script instalasi, wrapper mpv-music, & validasi otomatis
 ├── .gitignore              # Kecualikan cache shader, watch_later, dan .bak
 ├── assets/
-│   └── mpv-music.png       # Ikon khusus taskbar mpv-music (256x256 atau 1024x1024)
+│   └── mpv-music.png       # Ikon khusus taskbar mpv-music
 ├── cava/
 │   ├── mpv-bars.conf       # Konfigurasi cava (bars = 64)
 │   ├── shaders/
 │   └── themes/
 └── mpv/
-    ├── mpv.conf
+    ├── mpv.conf            # Profil video + audio-only-mode (tanpa profile-restore agar aman di XWayland)
     ├── input.conf
     ├── default-cover.png
     ├── fonts/
@@ -36,23 +36,33 @@ Backup konfigurasi `mpv` (anime/video upscaling + mode musik hi-res `mpv-music` 
 ## Cara Pasang (Restore di Sistem Baru)
 
 ```fish
-git clone https://github.com/USERNAME/mpv-music-dotfiles.git
-cd mpv-music-dotfiles
-chmod +x install.sh
-./install.sh
+git clone -b linux https://github.com/USERNAME/mpv-config.git
+cd mpv-config
+chmod +x install.bash
+./install.bash
 ```
 
 Script otomatis:
 1. Memasang paket yang belum ada lewat `pacman`.
 2. Mem-backup `~/.config/mpv` dan `~/.config/cava` lama dengan timestamp.
-3. Menyalin konfigurasi bersih dan memastikan `bars = 64` di `mpv-bars.conf`.
+3. Menyalin konfigurasi bersih, menghapus `scripts/*.bak`, dan memastikan `bars = 64` di `mpv-bars.conf`.
 4. Memvalidasi sintaks `cava_osd.lua` dengan `luajit -bl`.
-5. Memasang ikon dan launcher desktop `mpv-music.desktop` (`--wayland-app-id=mpv-music`).
+5. Memasang wrapper `~/.local/bin/mpv-music` (otomatis memuat `~/Musik` atau file yang dipilih dari Dolphin), ikon, dan `mpv-music.desktop` dengan `StartupWMClass=mpv-music`.
+
+## Catatan KDE Plasma 6.8 (Ikon Terpisah & Anti-Minimize)
+
+- Wrapper `mpv-music` menggunakan `--x11-name=mpv-music --gpu-api=opengl --gpu-context=x11 --force-window=immediate --no-auto-window-resize --geometry=800x920 --autofit-larger=800x920` agar ikon vinyl `mpv-music` terpisah dari ikon `mpv` biasa (workaround regresi `--wayland-app-id` di Plasma 6.8).
+- Baris `profile-restore=copy` pada `[audio-only-mode]` di `mpv.conf` dinonaktifkan agar perpindahan lagu (`F12` / `playlist-next`) tidak me-*reset* atau meminimalkan jendela di XWayland.
+- Jika masih ingin memastikan pengelompokan taskbar lewat **System Settings → Window Management → Window Rules**:
+  - **Cocokkan seluruh kelas jendela:** `Ya`
+  - **Kelas jendela (aplikasi):** `Exact match` → `mpv mpv-music`
+  - **Nama file desktop:** `Paksa` → `mpv-music`
 
 ## Shortcut `mpv-music`
 
 | Shortcut | Fungsi |
 | :--- | :--- |
+| `F12` | Lagu berikutnya (`playlist-next`) |
 | `Alt+i` | Toggle kartu **Signal Path** (status real-time ALSA/DAC) |
 | `Alt+l` | Toggle mode fokus (sembunyikan/tampilkan kartu samping) |
 | `Alt+,` / `Alt+.` | Geser timing lirik `±0.05s` |
